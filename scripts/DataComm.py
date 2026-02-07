@@ -20,20 +20,19 @@ class DB():
         self.commit = self.conn.commit()
         print(f"Connected to database: {self.database}")
     
-    def Table(self, name, cols: dict = None):
-        return Table(self, name, cols)
-#def 
+    def Table(self, table_name):
+        return Table(self, table_name)
+
 class Table():
 
     # collects the table_name database, and column names in a dictionary 
-    def __init__(self, DataBase: str, table_name: str, cols: dict = None):
+    def __init__(self, DataBase: str, table_name: str):
         self.DB = DB("test") # this is a quick fix will make this so the default is test and optional if the use need a different database 
         self.name = table_name 
-        self.cols = cols or {}
         self.cursor = self.DB.cursor
     # creates a table 
-    def Create(self):
-        col_def = ", ".join(f"{k} {v}" for k, v in self.cols.items())
+    def Create(self, cols: list):
+        col_def = ", ".join(f"{v}" for v in cols)
         print(col_def)
         sql = f"CREATE TABLE IF NOT EXISTS {self.name} ({col_def})"
         print(sql)

@@ -1,31 +1,47 @@
 import pandas as pd
-from scripts.Style import *
+import os
+from Style import *
+from DataComm import *
 
-# Declares path to location of "recipes.csv"
-path = "datasets/recipes.csv"
-# Pulls data from path location and makes it into a pandas dataframe
-df = pd.read_csv(path)
+class formation:
 
-# Convert entire DataFrame to list of dictionaries
-recipes = df.to_dict(orient="records")
+    def __init__(self):
+        # Declares path to location of datasets folder
+        path = "datasets"
+        
+        #list of datasets 
+        
+        for name in os.listdir(path):
+            file_path = os.path.join(path, name)
+            df = pd.read_csv(file_path)
 
+            self.headers = pd.read_csv(file_path, nrows=0).columns.tolist()
+            raw_data = list(df.itertuples(index=False, name=None))
+        print(self.headers)
+        
+           
 
-# This captures the first line from data in 'df' and makes a list of headers
-headers = pd.read_csv(path, nrows=0).columns.tolist()
-#(no longer) Removes the unnecessary unnamed list item -- learned that the first empty comma is for indexing
-#headers.pop(0)
+        #Cleaning the data need pandas
 
-i = 0
-# Temp initiation of list for the meal names.
-meal_names = []
-while i < len(recipes):
-    meal = recipes[i]['recipe_name']
-    meal_names.append(meal)
-    i += 1
-
-df = pd.DataFrame(meal_names, columns=["recipe_name"])
-df.drop_duplicates(subset="recipe_name", keep="first")
-df.to_csv("datasets/meal_names.csv", index=False)
+    def Cleansing(self):
+        df = pd.read_csv('datasets/recipes.csv')
+        
+        recipes = {}
+        for h in self.headers:
+            recipes[h] = df[h].to_list()
+            names = recipes['recipe_name']
+            
+        return print(names)
+    
+    # Temp initiation of list for the meal names.
+    #print(f"length of recipes: {len(recipes)}:Recipes[0] -> {recipes[0]}")
+    # i = 0
+    # meal_names = set()
+    # while i < len(recipes):
+    #     meal = recipes[i]['recipe_name']
+    #     meal_names.add(f'{i}, {meal}')
+    #     i += 1
+    #print(f"length of recipes: {len(meal_names)}")
 
 class Structure:
     '''
@@ -43,7 +59,9 @@ class Structure:
             uses string of recipe_name variable to validate it and index it from meal_names. 
         
         '''
-    
+        headers = formation.headers
+        meal_names = formation.meal_names
+
         self.intro_view = [h for h in headers] #
         self.recipe_name = recipe_name 
     
@@ -84,6 +102,8 @@ class Structure:
             else:
                 print(header.capitalize()+': '+ string.center(50, '='))
                 
-            
+if __name__ == "__main__":
+    formation = formation()
+    formation.Cleansing()
 
 

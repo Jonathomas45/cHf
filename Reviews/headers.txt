@@ -1,14 +1,20 @@
-0: recipe_name
-1: prep_time
-2: cook_time
-3: total_time
-4: servings
+0: recipe_name <
+1: prep_time < 
+2: cook_time  < 
+3: total_time <
+4: servings <
 5: yield
 6: ingredients
 7: directions
 8: rating
-9: url
-10: cuisine_path
+9: url -
+10: cuisine_path - 
 11: nutrition
-12: timing
-13: img_src
+12: timing   -
+13: img_src -
+
+view1 : 0,1,2,3,4
+view2 : 5,6,7,8,11    
+remove : 9,10,12,13
+
+insert: pk,0,1,2,3,4,5,6,7,8,11
