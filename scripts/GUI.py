@@ -1,124 +1,89 @@
 from tkinter import *
+from tkinter import ttk
+from tkinter import filedialog
+
+import RecipeBook
+import pandas as pd
 
 
-class Window:
-    '''
-    Class: Window -  is to initualize the creation of a workspace for a GUI. 
-        Dict:frameMap - configures the alignment of the frames. Breaks them into rows and columns
-        list:colcode - assigns colors to frames one-to-one, in accending order  
+root = Tk()
+root.title("Recipe Manager")
+root.geometry('1000x700')    
+
+frame2 = Frame(root, height= 50, bg="green", relief= "raised")
+frame1 = Frame(root, height= 50, bg="purple", relief= "sunken")
+
+frame1.grid(row= 1, column= 0, sticky= "nesw")
+frame2.grid(row= 1, column= 1, sticky= "nesw")
+
+
+
+label = Label(root, text= "Welcome to cHf", width= 50, font= ('arial', 22, "bold")).grid(row= 0, columnspan= 2)
+label2 = Label(frame2, text= "Duplicates", font= ('arial', 22, "bold")).pack(fill = "x", side= "top")
+
+def browseFiles():
+    filename = filedialog.askopenfilename(initialdir = "datasets", title = "Select a Data Set")
+    return filename
+
+root.grid_columnconfigure(0, weight= 90)
+root.grid_columnconfigure(1, weight= 10)
+root.grid_rowconfigure(1, weight= 1)
+
+mainframe = RecipeBook.RB(browseFiles())
+recipes = mainframe.dataframe
+
+class recipe_table:
     
-    '''
+    def __init__(self, recipes):
+        self.recipes = recipes
 
-    def __init__(self, frameMap: dict, colCode: list):
-
-        self.colCode = colCode
-        self.frameMap = frameMap
-
-        # Create root window
-        self.root = Tk()
-        self.root.title("Dynamic Grid")
-        self.root.geometry('1000x700')
-        self.frame = [[None for _ in range(len(self.frameMap))] for _ in range(len(self.frameMap))]
-
-        # Setup frames and grid
-        self.frameSet()
-        
-        self.filler()
-
-    def start(self):
-        self.root.mainloop()   
-
-
-    def frameSet(self):
-        '''
-        Create frames based on frameMap and colCode
-        
-        '''
-        self.frames = []
-          # Store frame references for later use
-
-        for key, (column, row) in self.frameMap.items():
-            color = self.colCode[key - 1 % len(self.colCode)]  # Cycle colors if there are more frames than colors
-            frame = Frame(self.root, bg=color)
-            frame.grid(row=row, column=column, sticky="NSEW")
-            self.frames.append(frame)
-            print(self.frames)
-
-        self.listed_frames = []
-        for key, pos in self.frameMap.items():
-            self.listed_frames.append(pos)
-
-        self.root.after(100, self.print_dimensions) # calls the height and width after rendered
-        # want this to update the values.
-        return self.frame
-
-    def filler(self):
-        """Configure rows and columns to resize dynamically."""
-        self.columns = set(column for column, _ in self.frameMap.values())
-        self.rows = set(row for _, row in self.frameMap.values())
-        self.dimensions = (len(self.columns), len(self.rows))
-        print(f"self.columns,{self.columns}:{self.dimensions[0]}  self.rows,{self.rows}:{self.dimensions[1]}")        
-
-        #More intuitive
-        def apart():
-            for col in self.columns:
-                self.root.columnconfigure(col, weight = 1 )
-            for row in self.rows:
-                self.root.rowconfigure(row, weight = 1)
-
-        def filling():
-
-            x = self.dimensions[0] * self.dimensions[1]
-            y = abs( x / self.dimensions[0])
-            
-            dict = {}
-            for column, row in self.listed_frames:
-                if column not in dict.keys():
-                    queue: list = [row]
-                    dict[column] = queue
-                elif (column, row) in self.listed_frames:
-                    queue.append(row)
-                    dict[column] = queue
-            colconf = {col: rows[:] for col, rows in dict.items()}
-            
-            for col, rows in dict.items():
-                dict[col] = len(rows)
-                  
-            while min(dict.values()) < y:   
-                left = int(y - (min(dict.values()) - 1))
-
-                reverseMap = {v: k for k, v in self.frameMap.items()}
-                reverseDict = {v: k for k, v in dict.items()}
-
-                column = reverseDict[min(dict.values())]
-                print(column)
-                rows = colconf[column]
-                position = []
-                for i in range(len(rows)):
-                    position.append((column,rows[i]))
-                    print(position)
-                for p in position:
-                    frame = self.frames[reverseMap[(p)] - 1 ] 
-                    frame.grid(rowspan= left)
-                del dict[column]
-
-
-                
-        filling()
-        apart()
+        self.tbl_headers =  list(recipes.columns)
+        self.table = ttk.Treeview(frame1, columns=self.tbl_headers, show="headings", )
+        hbar = ttk.Scrollbar(frame1, orient= "horizontal", command= self.table.xview)
 
         
-    def frame_info(self):   
-        print(self.frames)
+        self.table.configure(xscrollcommand= hbar.set)
+        self.table.pack(expand= True, fill= 'both')
+        hbar.pack(side= "bottom", fill= "x")  
+        self.row_set()
+        for h in self.tbl_headers:
+            self.table.heading(h, text= h)        
+            self.table.column(h, anchor="center", stretch= False)
+        
+    def row_set(self, data = recipes):
+        for i in range(len(data.index)):
+            row = tuple(data.iloc[i-1])
+            self.table.insert(parent= '',index= i, value= row)
+ 
+    
 
+tbl = recipe_table(recipes)
 
-    def print_dimensions(self):
-        """Print the dimensions of the frames after rendering."""
-        for i, frame in enumerate(self.frames):
-            width = frame.winfo_width()
-            height = frame.winfo_height()
-            print(f"Frame {i + 1}: W={width}, H={height} P={self.frameMap[i + 1]},")
-
+def change_queue():
+    mainframe.dataCycle()
+    tbl.row_set()
 
 
     
+    def table_refresh():
+        
+        meta = mainframe.meta_recipes
+        print(meta)
+        tbl.table.configure(columns = list(meta["recipe_name"].columns), show= "headings")
+        tbl.row_set(meta["recipe_name"])
+
+    name_data = Button(frame2, relief= "raised", text= "Name Data", command= table_refresh)
+    name_data.pack(fill= "x")
+
+Stylebutton = Button(frame2, relief= "raised", text= "Style Execute...", command= change_queue)
+Stylebutton.pack(fill= "x")
+
+
+   
+
+frame1.pack_propagate(False)
+
+root.mainloop()
+
+if __name__ == '__main__':
+    pass
